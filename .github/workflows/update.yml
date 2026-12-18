@@ -1,0 +1,27 @@
+name: Update public Japanese and Korean candidates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: public-node-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Refresh the public providers
+        run: python3 scripts/update_nodes.py
+      - name: Commit refreshed public output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add providers/
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh public VPN Gate candidates"
+            git push
+          fi
