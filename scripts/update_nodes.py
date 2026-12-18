@@ -40,12 +40,13 @@ def parse(raw):
                 "cipher": cipher, "auth": auth, "data-ciphers": [cipher],
                 "data-ciphers-fallback": cipher, "comp-lzo": "no",
             }
-            # Extract certificate material only. Never execute source OpenVPN directives.
-            for tag in ("ca", "cert", "key"):
+            # Use VPN Gate's public vpn/vpn authentication. Older Concord builds
+            # reject the shared X.509 v1 client certificate. Keep server CA validation.
+            for tag in ("ca",):
                 block = re.search(rf"<{tag}>\s*(.*?)\s*</{tag}>", data, re.S)
                 if block:
                     node[tag] = block[1]
-            if "ca" in node and ("cert" in node) == ("key" in node):
+            if "ca" in node:
                 nodes[name] = node
         except (TypeError, ValueError, UnicodeError, KeyError, IndexError):
             continue
@@ -77,6 +78,9 @@ def publish(candidates, available):
     # A phone's manually selected endpoint must survive refreshes and source-list removal.
     for name in available:
         archive[name] = candidates[name]
+    for node in archive.values():
+        node.pop("cert", None)
+        node.pop("key", None)
     for country in ("JP", "KR"):
         members = [node for name, node in archive.items() if name.startswith(country + "-")]
         if not members:
