@@ -15,3 +15,5 @@ GitHub 定时任务可能延迟。一次更新失败时，已发布文件继续�
 - https://github.com/erick-hj010/vpngate-auto-sub
 
 更新器仅提取公开 OpenVPN 参数与证书材料。
+连接使用 VPN Gate 公开的 vpn/vpn 用户认证，并验证服务端 CA。
+公开文件省略旧式共享客户端证书，以适配 FlClash v0.9.6 的 Concord 内核。
